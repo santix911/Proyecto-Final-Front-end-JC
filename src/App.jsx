@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import BibliotecaJuegos from './components/BibliotecaJuegos/BibliotecaJuegos';
 import './App.css';
 import './styles/global.css';
 
@@ -36,10 +37,7 @@ function App() {
       
       <main className="container">
         {vistaActual === 'biblioteca' && (
-          <div className="fade-in">
-            <h2>Biblioteca de Juegos</h2>
-            <p>Componente BibliotecaJuegos</p>
-          </div>
+          <BibliotecaJuegos />
         )}
         {vistaActual === 'reseñas' && (
           <div className="fade-in">
