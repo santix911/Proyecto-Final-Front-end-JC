@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import TarjetaJuego from '../TarjetaJuego/TarjetaJuego';
+import FormularioJuego from '../FormularioJuego/FormularioJuego';
 import { juegosMock } from '../../utils/mockData';
 import { GENEROS, PLATAFORMAS } from '../../utils/constants';
 import './BibliotecaJuegos.css';
@@ -9,9 +10,9 @@ function BibliotecaJuegos() {
   const [busqueda, setBusqueda] = useState('');
   const [filtroGenero, setFiltroGenero] = useState('');
   const [filtroPlataforma, setFiltroPlataforma] = useState('');
-  const [mostrarModal, setMostrarModal] = useState(false);
+  const [mostrarFormulario, setMostrarFormulario] = useState(false);
+  const [juegoAEditar, setJuegoAEditar] = useState(null);
   const [juegoSeleccionado, setJuegoSeleccionado] = useState(null);
-
 
   const juegosFiltrados = juegos.filter(juego => {
     const cumpleBusqueda = juego.titulo.toLowerCase().includes(busqueda.toLowerCase()) ||
@@ -28,13 +29,11 @@ function BibliotecaJuegos() {
     setFiltroPlataforma('');
   };
 
-
   const handleEliminar = (id) => {
     if (window.confirm('¿Estás seguro de eliminar este juego?')) {
       setJuegos(juegos.filter(juego => juego._id !== id));
     }
   };
-
 
   const handleToggleCompletado = (id) => {
     setJuegos(juegos.map(juego => 
@@ -44,14 +43,47 @@ function BibliotecaJuegos() {
     ));
   };
 
-
   const handleVerDetalles = (juego) => {
     setJuegoSeleccionado(juego);
   };
 
-
   const cerrarDetalles = () => {
     setJuegoSeleccionado(null);
+  };
+
+  const abrirFormularioAgregar = () => {
+    setJuegoAEditar(null);
+    setMostrarFormulario(true);
+  };
+
+  const abrirFormularioEditar = (juego) => {
+    setJuegoAEditar(juego);
+    setMostrarFormulario(true);
+  };
+
+  const handleGuardarJuego = (juegoData) => {
+    if (juegoAEditar) {
+      setJuegos(juegos.map(juego => 
+        juego._id === juegoAEditar._id 
+          ? { ...juegoData, _id: juegoAEditar._id }
+          : juego
+      ));
+    } else {
+      const nuevoJuego = {
+        ...juegoData,
+        _id: Date.now().toString(),
+        fechaCreacion: new Date()
+      };
+      setJuegos([nuevoJuego, ...juegos]);
+    }
+    
+    setMostrarFormulario(false);
+    setJuegoAEditar(null);
+  };
+
+  const handleCancelarFormulario = () => {
+    setMostrarFormulario(false);
+    setJuegoAEditar(null);
   };
 
   return (
@@ -63,11 +95,10 @@ function BibliotecaJuegos() {
             {juegosFiltrados.length} {juegosFiltrados.length === 1 ? 'juego' : 'juegos'}
           </span>
         </div>
-        <button className="btn-primary" onClick={() => setMostrarModal(true)}>
+        <button className="btn-primary" onClick={abrirFormularioAgregar}>
           ➕ Agregar Juego
         </button>
       </div>
-
 
       <div className="filtros-container">
         <div className="filtro-busqueda">
@@ -111,7 +142,6 @@ function BibliotecaJuegos() {
         </div>
       </div>
 
-
       {juegosFiltrados.length > 0 ? (
         <div className="juegos-grid">
           {juegosFiltrados.map(juego => (
@@ -121,6 +151,7 @@ function BibliotecaJuegos() {
               onEliminar={handleEliminar}
               onToggleCompletado={handleToggleCompletado}
               onVerDetalles={handleVerDetalles}
+              onEditar={abrirFormularioEditar}
             />
           ))}
         </div>
@@ -131,18 +162,17 @@ function BibliotecaJuegos() {
         </div>
       )}
 
-
-      {mostrarModal && (
-        <div className="modal-overlay" onClick={() => setMostrarModal(false)}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <h2>Agregar Nuevo Juego</h2>
-            <button className="btn-secondary" onClick={() => setMostrarModal(false)}>
-              Cerrar
-            </button>
+      {mostrarFormulario && (
+        <div className="modal-overlay" onClick={handleCancelarFormulario}>
+          <div className="modal-content modal-formulario" onClick={(e) => e.stopPropagation()}>
+            <FormularioJuego
+              juegoAEditar={juegoAEditar}
+              onGuardar={handleGuardarJuego}
+              onCancelar={handleCancelarFormulario}
+            />
           </div>
         </div>
       )}
-
 
       {juegoSeleccionado && (
         <div className="modal-overlay" onClick={cerrarDetalles}>

@@ -323,3 +323,36 @@
     height: auto;
   }
 }
+
+.modal-formulario {
+  max-width: 700px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 30px;
+}
+
+.modal-overlay {
+  overflow-y: auto;
+  padding: 20px;
+}
+
+.modal-formulario::-webkit-scrollbar,
+.modal-detalles::-webkit-scrollbar {
+  width: 8px;
+}
+
+.modal-formulario::-webkit-scrollbar-track,
+.modal-detalles::-webkit-scrollbar-track {
+  background: var(--background);
+}
+
+.modal-formulario::-webkit-scrollbar-thumb,
+.modal-detalles::-webkit-scrollbar-thumb {
+  background: var(--primary-color);
+  border-radius: 4px;
+}
+
+.modal-formulario::-webkit-scrollbar-thumb:hover,
+.modal-detalles::-webkit-scrollbar-thumb:hover {
+  background: var(--secondary-color);
+}

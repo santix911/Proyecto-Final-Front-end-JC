@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React from 'react';
 import './TarjetaJuego.css';
 
-function TarjetaJuego({ juego, onEliminar, onToggleCompletado, onVerDetalles }) {
+function TarjetaJuego({ juego, onEliminar, onToggleCompletado, onVerDetalles, onEditar }) {
   return (
     <div className="juego-card">
       <div className="juego-imagen">
@@ -30,6 +30,13 @@ function TarjetaJuego({ juego, onEliminar, onToggleCompletado, onVerDetalles }) 
             title="Ver detalles"
           >
             👁️ Ver
+          </button>
+          <button 
+            className="btn-editar" 
+            onClick={() => onEditar(juego)}
+            title="Editar juego"
+          >
+            ✏️
           </button>
           <button 
             className="btn-completado" 

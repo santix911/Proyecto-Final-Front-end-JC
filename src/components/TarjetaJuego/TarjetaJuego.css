@@ -85,14 +85,13 @@
   flex-grow: 1;
 }
 
-
 .juego-acciones {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   margin-top: auto;
 }
 
-.btn-ver, .btn-completado, .btn-eliminar {
+.btn-ver, .btn-editar, .btn-completado, .btn-eliminar {
   padding: 8px;
   border-radius: 6px;
   font-size: 0.85rem;
@@ -102,14 +101,27 @@
 .btn-ver {
   background: var(--primary-color);
   color: white;
-  flex: 1;
+  flex: 1.5;
+}
+
+.btn-editar {
+  background: var(--warning);
+  color: white;
+  font-size: 1.1rem;
+  padding: 8px 10px;
+  flex: 0.8;
+}
+
+.btn-editar:hover {
+  opacity: 0.8;
 }
 
 .btn-completado {
   background: var(--success);
   color: white;
   font-size: 1.2rem;
-  padding: 8px 12px;
+  padding: 8px 10px;
+  flex: 0.8;
 }
 
 .btn-completado:hover {
@@ -120,7 +132,8 @@
   background: var(--danger);
   color: white;
   font-size: 1.1rem;
-  padding: 8px 12px;
+  padding: 8px 10px;
+  flex: 0.8;
 }
 
 .btn-eliminar:hover {
