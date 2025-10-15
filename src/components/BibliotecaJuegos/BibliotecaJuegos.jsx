@@ -5,8 +5,8 @@ import { juegosMock } from '../../utils/mockData';
 import { GENEROS, PLATAFORMAS } from '../../utils/constants';
 import './BibliotecaJuegos.css';
 
-function BibliotecaJuegos() {
-  const [juegos, setJuegos] = useState(juegosMock);
+function BibliotecaJuegos({ juegos: juegosProp, onActualizarJuegos }) {
+  const [juegos, setJuegos] = useState(juegosProp || juegosMock);
   const [busqueda, setBusqueda] = useState('');
   const [filtroGenero, setFiltroGenero] = useState('');
   const [filtroPlataforma, setFiltroPlataforma] = useState('');

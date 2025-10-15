@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
 import BibliotecaJuegos from './components/BibliotecaJuegos/BibliotecaJuegos';
+import ListaReseñas from './components/ListaReseñas/ListaReseñas';
+import { juegosMock } from './utils/mockData';
 import './App.css';
 import './styles/global.css';
 
 function App() {
   const [vistaActual, setVistaActual] = useState('biblioteca');
+  const [juegos] = useState(juegosMock);
 
   return (
     <div className="app">
@@ -14,19 +17,19 @@ function App() {
           <p>Tu biblioteca personal de videojuegos</p>
         </div>
         <nav className="nav-tabs">
-          <button 
+          <button
             className={vistaActual === 'biblioteca' ? 'active' : ''}
             onClick={() => setVistaActual('biblioteca')}
           >
             📚 Biblioteca
           </button>
-          <button 
+          <button
             className={vistaActual === 'reseñas' ? 'active' : ''}
             onClick={() => setVistaActual('reseñas')}
           >
             ⭐ Reseñas
           </button>
-          <button 
+          <button
             className={vistaActual === 'estadisticas' ? 'active' : ''}
             onClick={() => setVistaActual('estadisticas')}
           >
@@ -34,20 +37,17 @@ function App() {
           </button>
         </nav>
       </header>
-      
+
       <main className="container">
         {vistaActual === 'biblioteca' && (
           <BibliotecaJuegos />
         )}
         {vistaActual === 'reseñas' && (
-          <div className="fade-in">
-            <h2>Mis Reseñas</h2>
-            <p>Componente ListaReseñas</p>
-          </div>
+          <ListaReseñas juegos={juegos} />
         )}
         {vistaActual === 'estadisticas' && (
           <div className="fade-in">
-            <h2>Estadísticas</h2>
+            <h2>📊 Estadísticas</h2>
             <p>Componente EstadisticasPersonales</p>
           </div>
         )}

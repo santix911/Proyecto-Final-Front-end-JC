@@ -1,0 +1,148 @@
+.reseña-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  transition: transform 0.2s;
+}
+
+.reseña-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary-color);
+}
+
+.reseña-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 15px;
+  gap: 15px;
+}
+
+.reseña-juego-info h3 {
+  margin: 0 0 8px 0;
+  color: var(--primary-color);
+  font-size: 1.2rem;
+}
+
+.reseña-puntuacion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.estrella {
+  font-size: 1.2rem;
+}
+
+.puntuacion-numero {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.reseña-acciones {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-editar-reseña,
+.btn-eliminar-reseña {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  width: 35px;
+  height: 35px;
+  border-radius: 6px;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-editar-reseña:hover {
+  background: var(--warning);
+  border-color: var(--warning);
+}
+
+.btn-eliminar-reseña:hover {
+  background: var(--danger);
+  border-color: var(--danger);
+}
+
+.reseña-contenido {
+  margin-bottom: 15px;
+}
+
+.reseña-texto {
+  color: var(--text-primary);
+  line-height: 1.6;
+  font-size: 0.95rem;
+}
+
+.reseña-metadatos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.metadato {
+  background: var(--background);
+  padding: 5px 12px;
+  border-radius: 15px;
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.metadato.dificultad {
+  color: white;
+  font-weight: 600;
+}
+
+.metadato.recomendacion {
+  font-weight: 600;
+}
+
+.metadato.recomendacion.positiva {
+  background: var(--success);
+  color: white;
+}
+
+.metadato.recomendacion.negativa {
+  background: var(--danger);
+  color: white;
+}
+
+.reseña-footer {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.reseña-fecha {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.reseña-editado {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-style: italic;
+}
+
+@media (max-width: 768px) {
+  .reseña-header {
+    flex-direction: column;
+  }
+  
+  .reseña-acciones {
+    align-self: flex-end;
+  }
+}

@@ -1,0 +1,157 @@
+import React, { useState } from 'react';
+import TarjetaReseña from '../TarjetaReseña/TarjetaReseña';
+import FormularioReseña from '../FormularioReseña/FormularioReseña';
+import { reseniasMock } from '../../utils/mockData';
+import './ListaReseñas.css';
+
+function ListaReseñas({ juegos }) {
+  const [reseñas, setReseñas] = useState(reseniasMock);
+  const [mostrarFormulario, setMostrarFormulario] = useState(false);
+  const [reseñaAEditar, setReseñaAEditar] = useState(null);
+  const [filtroJuego, setFiltroJuego] = useState('');
+  const [filtroPuntuacion, setFiltroPuntuacion] = useState('');
+
+  const reseñasFiltradas = reseñas.filter(reseña => {
+    const cumpleJuego = !filtroJuego || reseña.juegoId === filtroJuego;
+    const cumplePuntuacion = !filtroPuntuacion || reseña.puntuacion >= parseInt(filtroPuntuacion);
+    return cumpleJuego && cumplePuntuacion;
+  });
+
+  const reseñasOrdenadas = [...reseñasFiltradas].sort((a, b) => 
+    new Date(b.fechaCreacion) - new Date(a.fechaCreacion)
+  );
+
+  const limpiarFiltros = () => {
+    setFiltroJuego('');
+    setFiltroPuntuacion('');
+  };
+
+  const abrirFormularioAgregar = () => {
+    setReseñaAEditar(null);
+    setMostrarFormulario(true);
+  };
+
+  const abrirFormularioEditar = (reseña) => {
+    setReseñaAEditar(reseña);
+    setMostrarFormulario(true);
+  };
+
+  const handleGuardarReseña = (reseñaData) => {
+    if (reseñaAEditar) {
+      setReseñas(reseñas.map(r => 
+        r._id === reseñaAEditar._id 
+          ? { ...reseñaData, _id: reseñaAEditar._id, fechaActualizacion: new Date() }
+          : r
+      ));
+    } else {
+      const nuevaReseña = {
+        ...reseñaData,
+        _id: Date.now().toString(),
+        fechaCreacion: new Date(),
+        fechaActualizacion: new Date()
+      };
+      setReseñas([nuevaReseña, ...reseñas]);
+    }
+    
+    setMostrarFormulario(false);
+    setReseñaAEditar(null);
+  };
+
+  const handleEliminarReseña = (id) => {
+    if (window.confirm('¿Estás seguro de eliminar esta reseña?')) {
+      setReseñas(reseñas.filter(r => r._id !== id));
+    }
+  };
+
+  const handleCancelarFormulario = () => {
+    setMostrarFormulario(false);
+    setReseñaAEditar(null);
+  };
+
+  return (
+    <div className="lista-reseñas-container">
+      <div className="reseñas-header">
+        <div className="header-info">
+          <h2>⭐ Mis Reseñas</h2>
+          <span className="contador-reseñas">
+            {reseñasOrdenadas.length} {reseñasOrdenadas.length === 1 ? 'reseña' : 'reseñas'}
+          </span>
+        </div>
+        <button className="btn-primary" onClick={abrirFormularioAgregar}>
+          ➕ Nueva Reseña
+        </button>
+      </div>
+
+      <div className="filtros-container">
+        <div className="filtros-selectores">
+          <select 
+            value={filtroJuego} 
+            onChange={(e) => setFiltroJuego(e.target.value)}
+            className="filtro-select"
+          >
+            <option value="">Todos los juegos</option>
+            {juegos.map(juego => (
+              <option key={juego._id} value={juego._id}>{juego.titulo}</option>
+            ))}
+          </select>
+
+          <select 
+            value={filtroPuntuacion} 
+            onChange={(e) => setFiltroPuntuacion(e.target.value)}
+            className="filtro-select"
+          >
+            <option value="">Todas las puntuaciones</option>
+            <option value="5">⭐⭐⭐⭐⭐ 5 estrellas</option>
+            <option value="4">⭐⭐⭐⭐ 4+ estrellas</option>
+            <option value="3">⭐⭐⭐ 3+ estrellas</option>
+            <option value="2">⭐⭐ 2+ estrellas</option>
+            <option value="1">⭐ 1+ estrellas</option>
+          </select>
+
+          {(filtroJuego || filtroPuntuacion) && (
+            <button onClick={limpiarFiltros} className="btn-limpiar">
+              ✖️ Limpiar filtros
+            </button>
+          )}
+        </div>
+      </div>
+
+      {reseñasOrdenadas.length > 0 ? (
+        <div className="reseñas-lista">
+          {reseñasOrdenadas.map(reseña => {
+            const juego = juegos.find(j => j._id === reseña.juegoId);
+            return (
+              <TarjetaReseña
+                key={reseña._id}
+                reseña={reseña}
+                juego={juego}
+                onEditar={abrirFormularioEditar}
+                onEliminar={handleEliminarReseña}
+              />
+            );
+          })}
+        </div>
+      ) : (
+        <div className="sin-resultados">
+          <h3>😕 No hay reseñas</h3>
+          <p>Comienza escribiendo tu primera reseña sobre un juego</p>
+        </div>
+      )}
+
+      {mostrarFormulario && (
+        <div className="modal-overlay" onClick={handleCancelarFormulario}>
+          <div className="modal-content modal-formulario" onClick={(e) => e.stopPropagation()}>
+            <FormularioReseña
+              reseñaAEditar={reseñaAEditar}
+              juegos={juegos}
+              onGuardar={handleGuardarReseña}
+              onCancelar={handleCancelarFormulario}
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default ListaReseñas;

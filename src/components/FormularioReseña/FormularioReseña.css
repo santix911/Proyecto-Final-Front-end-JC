@@ -1,0 +1,154 @@
+.formulario-reseña {
+  width: 100%;
+  max-width: 600px;
+}
+
+.formulario-reseña h2 {
+  margin-top: 0;
+  margin-bottom: 25px;
+  color: var(--primary-color);
+  font-size: 1.8rem;
+}
+
+.juego-info-display {
+  background: var(--background);
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  color: var(--text-primary);
+}
+
+.juego-info-display strong {
+  color: var(--primary-color);
+  margin-right: 8px;
+}
+
+.estrellas-selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  background: var(--background);
+  border-radius: 8px;
+}
+
+.estrella-btn {
+  background: none;
+  border: none;
+  font-size: 2rem;
+  cursor: pointer;
+  transition: transform 0.2s;
+  padding: 4px;
+}
+
+.estrella-btn:hover {
+  transform: scale(1.2);
+}
+
+.estrella-btn.activa {
+  animation: pulse 0.3s ease;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+
+.puntuacion-texto {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-left: 8px;
+}
+
+.formulario-reseña form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-group label {
+  font-weight: 600;
+  color: var(--text-primary);
+  font-size: 0.95rem;
+}
+
+.requerido {
+  color: var(--danger);
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  padding: 12px;
+  font-size: 1rem;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--text-primary);
+  border-radius: 6px;
+}
+
+.form-group textarea {
+  resize: vertical;
+  min-height: 120px;
+  font-family: inherit;
+  line-height: 1.5;
+}
+
+.input-error {
+  border-color: var(--danger) !important;
+}
+
+.mensaje-error {
+  color: var(--danger);
+  font-size: 0.85rem;
+}
+
+.form-ayuda {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.form-group-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  background: var(--surface);
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+
+.form-group-checkbox label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  width: 100%;
+}
+
+.form-group-checkbox input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+}
+
+.form-botones {
+  display: flex;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.form-botones button {
+  flex: 1;
+  padding: 14px;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 8px;
+}
