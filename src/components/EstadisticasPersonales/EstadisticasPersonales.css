@@ -1,0 +1,323 @@
+.estadisticas-container {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.estadisticas-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.estadisticas-header h2 {
+  font-size: 2.5rem;
+  margin-bottom: 10px;
+  color: var(--text-primary);
+}
+
+.estadisticas-subtitle {
+  color: var(--text-secondary);
+  font-size: 1.1rem;
+}
+
+.metricas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+  margin-bottom: 40px;
+}
+
+.metrica-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 25px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  transition: transform 0.2s;
+}
+
+.metrica-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--primary-color);
+}
+
+.metrica-card.destacada {
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  border: none;
+}
+
+.metrica-card.destacada .metrica-label,
+.metrica-card.destacada .metrica-valor,
+.metrica-card.destacada .metrica-extra {
+  color: white;
+}
+
+.metrica-icono {
+  font-size: 3rem;
+  opacity: 0.8;
+}
+
+.metrica-info {
+  flex: 1;
+}
+
+.metrica-valor {
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--primary-color);
+}
+
+.metrica-card.destacada .metrica-valor {
+  color: white;
+}
+
+.metrica-label {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  margin: 5px 0 0 0;
+}
+
+.metrica-extra {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  margin-top: 5px;
+}
+
+.metrica-estrellas {
+  margin-top: 8px;
+}
+
+.estrella-stat {
+  font-size: 1rem;
+}
+
+.progreso-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 40px;
+}
+
+.progreso-section h3 {
+  margin-top: 0;
+  margin-bottom: 15px;
+  color: var(--text-primary);
+  font-size: 1.3rem;
+}
+
+.progreso-bar-container {
+  background: var(--background);
+  border-radius: 10px;
+  height: 40px;
+  overflow: hidden;
+  position: relative;
+  margin-bottom: 10px;
+}
+
+.progreso-bar-fill {
+  background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: width 0.5s ease;
+  position: relative;
+}
+
+.progreso-texto {
+  color: white;
+  font-weight: 700;
+  font-size: 1.1rem;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.progreso-labels {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.analisis-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 25px;
+  margin-bottom: 40px;
+}
+
+.analisis-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 25px;
+}
+
+.analisis-card h3 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  color: var(--text-primary);
+  font-size: 1.3rem;
+}
+
+.ranking-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.ranking-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ranking-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ranking-posicion {
+  background: var(--primary-color);
+  color: white;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.ranking-nombre {
+  flex: 1;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.ranking-cantidad {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.ranking-bar-container {
+  background: var(--background);
+  border-radius: 5px;
+  height: 8px;
+  overflow: hidden;
+}
+
+.ranking-bar {
+  background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+  height: 100%;
+  transition: width 0.5s ease;
+}
+
+.ranking-bar.plataforma {
+  background: linear-gradient(90deg, var(--success), #10b981);
+}
+
+.recomendaciones-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 40px;
+}
+
+.recomendaciones-section h3 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  color: var(--text-primary);
+  font-size: 1.3rem;
+}
+
+.recomendaciones-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+}
+
+.rec-stat {
+  background: var(--background);
+  border-radius: 10px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  border: 2px solid transparent;
+}
+
+.rec-stat.positiva {
+  border-color: var(--success);
+}
+
+.rec-stat.negativa {
+  border-color: var(--danger);
+}
+
+.rec-stat.total {
+  border-color: var(--primary-color);
+}
+
+.rec-icono {
+  font-size: 2.5rem;
+}
+
+.rec-info h4 {
+  margin: 0;
+  font-size: 2rem;
+  color: var(--text-primary);
+}
+
+.rec-info p {
+  margin: 5px 0 0 0;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.sin-datos {
+  text-align: center;
+  color: var(--text-secondary);
+  padding: 20px;
+  font-style: italic;
+}
+
+.sin-datos-general {
+  text-align: center;
+  padding: 60px 20px;
+  background: var(--surface);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+.sin-datos-general h3 {
+  font-size: 1.8rem;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+}
+
+.sin-datos-general p {
+  color: var(--text-secondary);
+  font-size: 1.1rem;
+}
+
+@media (max-width: 768px) {
+  .metricas-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .analisis-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .recomendaciones-stats {
+    grid-template-columns: 1fr;
+  }
+}
