@@ -1,15 +1,47 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import TarjetaReseña from '../TarjetaReseña/TarjetaReseña';
 import FormularioReseña from '../FormularioReseña/FormularioReseña';
-import { reseniasMock } from '../../utils/mockData';
+import { obtenerReseñas, crearReseña, actualizarReseña, eliminarReseña } from '../../services/reseñaService';
+import { obtenerJuegos } from '../../services/juegoService';
 import './ListaReseñas.css';
 
-function ListaReseñas({ juegos }) {
-  const [reseñas, setReseñas] = useState(reseniasMock);
+function ListaReseñas() {
+  const [reseñas, setReseñas] = useState([]);
+  const [juegos, setJuegos] = useState([]);
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [reseñaAEditar, setReseñaAEditar] = useState(null);
   const [filtroJuego, setFiltroJuego] = useState('');
   const [filtroPuntuacion, setFiltroPuntuacion] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [mensaje, setMensaje] = useState(null);
+
+  useEffect(() => {
+    cargarDatos();
+  }, []);
+
+  const cargarDatos = async () => {
+    try {
+      setLoading(true);
+      
+      const [juegosData, reseñasData] = await Promise.all([
+        obtenerJuegos(),
+        obtenerReseñas()
+      ]);
+      
+      setJuegos(juegosData);
+      setReseñas(reseñasData);
+    } catch (error) {
+      mostrarMensaje('Error al cargar datos: ' + error.message, 'error');
+      console.error('Error al cargar datos:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const mostrarMensaje = (texto, tipo = 'success') => {
+    setMensaje({ texto, tipo });
+    setTimeout(() => setMensaje(null), 3000);
+  };
 
   const reseñasFiltradas = reseñas.filter(reseña => {
     const cumpleJuego = !filtroJuego || reseña.juegoId === filtroJuego;
@@ -36,30 +68,51 @@ function ListaReseñas({ juegos }) {
     setMostrarFormulario(true);
   };
 
-  const handleGuardarReseña = (reseñaData) => {
-    if (reseñaAEditar) {
-      setReseñas(reseñas.map(r => 
-        r._id === reseñaAEditar._id 
-          ? { ...reseñaData, _id: reseñaAEditar._id, fechaActualizacion: new Date() }
-          : r
-      ));
-    } else {
-      const nuevaReseña = {
-        ...reseñaData,
-        _id: Date.now().toString(),
-        fechaCreacion: new Date(),
-        fechaActualizacion: new Date()
-      };
-      setReseñas([nuevaReseña, ...reseñas]);
+  const handleGuardarReseña = async (reseñaData) => {
+    try {
+      setLoading(true);
+      
+      if (reseñaAEditar) {
+        const reseñaActualizada = await actualizarReseña(reseñaAEditar._id, reseñaData);
+        
+        setReseñas(reseñas.map(r => 
+          r._id === reseñaAEditar._id ? reseñaActualizada : r
+        ));
+        
+        mostrarMensaje('Reseña actualizada exitosamente', 'success');
+      } else {
+        const nuevaReseña = await crearReseña(reseñaData);
+        
+        setReseñas([nuevaReseña, ...reseñas]);
+        
+        mostrarMensaje('Reseña publicada exitosamente', 'success');
+      }
+      
+      setMostrarFormulario(false);
+      setReseñaAEditar(null);
+    } catch (error) {
+      mostrarMensaje('Error al guardar reseña: ' + error.message, 'error');
+      console.error('Error al guardar reseña:', error);
+    } finally {
+      setLoading(false);
     }
-    
-    setMostrarFormulario(false);
-    setReseñaAEditar(null);
   };
 
-  const handleEliminarReseña = (id) => {
+  const handleEliminarReseña = async (id) => {
     if (window.confirm('¿Estás seguro de eliminar esta reseña?')) {
-      setReseñas(reseñas.filter(r => r._id !== id));
+      try {
+        setLoading(true);
+        await eliminarReseña(id);
+        
+        setReseñas(reseñas.filter(r => r._id !== id));
+        
+        mostrarMensaje('Reseña eliminada exitosamente', 'success');
+      } catch (error) {
+        mostrarMensaje('Error al eliminar reseña: ' + error.message, 'error');
+        console.error('Error al eliminar reseña:', error);
+      } finally {
+        setLoading(false);
+      }
     }
   };
 
@@ -70,6 +123,18 @@ function ListaReseñas({ juegos }) {
 
   return (
     <div className="lista-reseñas-container">
+      {mensaje && (
+        <div className={`notificacion ${mensaje.tipo}`}>
+          {mensaje.texto}
+        </div>
+      )}
+
+      {loading && (
+        <div className="loading-overlay">
+          <div className="spinner">⏳ Procesando...</div>
+        </div>
+      )}
+
       <div className="reseñas-header">
         <div className="header-info">
           <h2>⭐ Mis Reseñas</h2>
@@ -81,6 +146,7 @@ function ListaReseñas({ juegos }) {
           ➕ Nueva Reseña
         </button>
       </div>
+
 
       <div className="filtros-container">
         <div className="filtros-selectores">

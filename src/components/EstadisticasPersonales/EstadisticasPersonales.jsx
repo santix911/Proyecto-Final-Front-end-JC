@@ -2,20 +2,17 @@ import React from 'react';
 import './EstadisticasPersonales.css';
 
 function EstadisticasPersonales({ juegos, reseñas }) {
-  // Calcular estadísticas de juegos
   const totalJuegos = juegos.length;
   const juegosCompletados = juegos.filter(j => j.completado).length;
   const juegosPendientes = totalJuegos - juegosCompletados;
   const porcentajeCompletado = totalJuegos > 0 ? Math.round((juegosCompletados / totalJuegos) * 100) : 0;
 
-  // Calcular estadísticas de reseñas
   const totalReseñas = reseñas.length;
   const totalHorasJugadas = reseñas.reduce((total, r) => total + (r.horasJugadas || 0), 0);
   const puntuacionPromedio = reseñas.length > 0 
     ? (reseñas.reduce((total, r) => total + r.puntuacion, 0) / reseñas.length).toFixed(1)
     : 0;
 
-  // Contar géneros
   const generosCont = {};
   juegos.forEach(juego => {
     generosCont[juego.genero] = (generosCont[juego.genero] || 0) + 1;
@@ -24,7 +21,6 @@ function EstadisticasPersonales({ juegos, reseñas }) {
     .sort((a, b) => b[1] - a[1])
     .slice(0, 5);
 
-  // Contar plataformas
   const plataformasCont = {};
   juegos.forEach(juego => {
     plataformasCont[juego.plataforma] = (plataformasCont[juego.plataforma] || 0) + 1;
@@ -33,13 +29,11 @@ function EstadisticasPersonales({ juegos, reseñas }) {
     .sort((a, b) => b[1] - a[1])
     .slice(0, 5);
 
-  // Reseñas recomendadas
   const reseñasRecomendadas = reseñas.filter(r => r.recomendaria).length;
   const porcentajeRecomendado = reseñas.length > 0 
     ? Math.round((reseñasRecomendadas / reseñas.length) * 100)
     : 0;
 
-  // Función para renderizar estrellas
   const renderEstrellas = (puntuacion) => {
     const estrellas = [];
     const puntuacionRedondeada = Math.round(puntuacion);
@@ -62,9 +56,7 @@ function EstadisticasPersonales({ juegos, reseñas }) {
         </p>
       </div>
 
-      {/* Cards de métricas principales */}
       <div className="metricas-grid">
-        {/* Total de juegos */}
         <div className="metrica-card">
           <div className="metrica-icono">🎮</div>
           <div className="metrica-info">
@@ -73,7 +65,6 @@ function EstadisticasPersonales({ juegos, reseñas }) {
           </div>
         </div>
 
-        {/* Juegos completados */}
         <div className="metrica-card destacada">
           <div className="metrica-icono">✅</div>
           <div className="metrica-info">
@@ -83,7 +74,6 @@ function EstadisticasPersonales({ juegos, reseñas }) {
           </div>
         </div>
 
-        {/* Total de reseñas */}
         <div className="metrica-card">
           <div className="metrica-icono">⭐</div>
           <div className="metrica-info">
@@ -92,7 +82,6 @@ function EstadisticasPersonales({ juegos, reseñas }) {
           </div>
         </div>
 
-        {/* Horas jugadas */}
         <div className="metrica-card">
           <div className="metrica-icono">⏱️</div>
           <div className="metrica-info">
@@ -101,7 +90,6 @@ function EstadisticasPersonales({ juegos, reseñas }) {
           </div>
         </div>
 
-        {/* Puntuación promedio */}
         <div className="metrica-card destacada">
           <div className="metrica-icono">⭐</div>
           <div className="metrica-info">
@@ -113,7 +101,6 @@ function EstadisticasPersonales({ juegos, reseñas }) {
           </div>
         </div>
 
-        {/* Juegos pendientes */}
         <div className="metrica-card">
           <div className="metrica-icono">📋</div>
           <div className="metrica-info">
@@ -123,7 +110,6 @@ function EstadisticasPersonales({ juegos, reseñas }) {
         </div>
       </div>
 
-      {/* Barra de progreso */}
       <div className="progreso-section">
         <h3>Progreso de Completado</h3>
         <div className="progreso-bar-container">
@@ -140,9 +126,7 @@ function EstadisticasPersonales({ juegos, reseñas }) {
         </div>
       </div>
 
-      {/* Grids de análisis */}
       <div className="analisis-grid">
-        {/* Géneros más jugados */}
         <div className="analisis-card">
           <h3>🎯 Top 5 Géneros</h3>
           {generosOrdenados.length > 0 ? (
@@ -171,7 +155,6 @@ function EstadisticasPersonales({ juegos, reseñas }) {
           )}
         </div>
 
-        {/* Plataformas favoritas */}
         <div className="analisis-card">
           <h3>🎮 Top 5 Plataformas</h3>
           {plataformasOrdenadas.length > 0 ? (
@@ -201,7 +184,6 @@ function EstadisticasPersonales({ juegos, reseñas }) {
         </div>
       </div>
 
-      {/* Recomendaciones */}
       {reseñas.length > 0 && (
         <div className="recomendaciones-section">
           <h3>👍 Nivel de Recomendación</h3>
@@ -231,7 +213,6 @@ function EstadisticasPersonales({ juegos, reseñas }) {
         </div>
       )}
 
-      {/* Mensaje si no hay datos */}
       {totalJuegos === 0 && (
         <div className="sin-datos-general">
           <h3>📊 Aún no hay estadísticas</h3>

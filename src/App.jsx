@@ -11,19 +11,21 @@ import './styles/global.css';
 function App() {
   const [vistaActual, setVistaActual] = useState('biblioteca');
   const [juegos, setJuegos] = useState([]);
-  const [resenas, setResenas] = useState([]);
+  const [reseñas, setReseñas] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [modoConexion, setModoConexion] = useState('backend'); // 'backend' o 'mock'
 
   useEffect(() => {
-    cargarDatos();
-  }, [modoConexion]);
+    if (vistaActual === 'estadisticas') {
+      cargarDatos();
+    }
+  }, [modoConexion, vistaActual]);
 
   const cargarDatos = async () => {
     if (modoConexion === 'mock') {
       setJuegos(juegosMock);
-      setResenas(reseniasMock);
+      setReseñas(reseniasMock);
       setLoading(false);
       setError(null);
     } else {
@@ -31,20 +33,20 @@ function App() {
         setLoading(true);
         setError(null);
 
-        const [juegosData, resenasData] = await Promise.all([
+        const [juegosData, reseñasData] = await Promise.all([
           obtenerJuegos(),
           obtenerReseñas()
         ]);
 
         setJuegos(juegosData);
-        setResenas(resenasData);
+        setReseñas(reseñasData);
       } catch (err) {
         setError(err.message);
         console.error('Error al cargar datos:', err);
 
         console.log('Usando datos mock como fallback...');
         setJuegos(juegosMock);
-        setResenas(reseniasMock);
+        setReseñas(reseniasMock);
         setModoConexion('mock');
       } finally {
         setLoading(false);
@@ -87,37 +89,21 @@ function App() {
       </header>
 
       <main className="container">
-        {loading ? (
-          <div className="loading-screen">
-            <h2>⏳ Cargando datos...</h2>
-            <p>Conectando con el servidor...</p>
-          </div>
-        ) : error && modoConexion === 'backend' ? (
-          <div className="error-screen">
-            <h2>❌ Error al conectar con el servidor</h2>
-            <p>{error}</p>
-            <p>Asegúrate de que el backend esté corriendo en http://localhost:3001</p>
-            <div className="error-actions">
-              <button className="btn-primary" onClick={cargarDatos}>
-                🔄 Reintentar Conexión
-              </button>
-              <button className="btn-secondary" onClick={cambiarModoConexion}>
-                📦 Usar Datos de Prueba
-              </button>
+        {vistaActual === 'biblioteca' && (
+          <BibliotecaJuegos />
+        )}
+        {vistaActual === 'reseñas' && (
+          <ListaReseñas />
+        )}
+        {vistaActual === 'estadisticas' && (
+          loading ? (
+            <div className="loading-screen">
+              <h2>⏳ Cargando estadísticas...</h2>
+              <p>Analizando tus datos...</p>
             </div>
-          </div>
-        ) : (
-          <>
-            {vistaActual === 'biblioteca' && (
-              <BibliotecaJuegos />
-            )}
-            {vistaActual === 'reseñas' && (
-              <ListaReseñas juegos={juegos} />
-            )}
-            {vistaActual === 'estadisticas' && (
-              <EstadisticasPersonales juegos={juegos} reseñas={resenas} />
-            )}
-          </>
+          ) : (
+            <EstadisticasPersonales juegos={juegos} reseñas={reseñas} />
+          )
         )}
       </main>
     </div>
