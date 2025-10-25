@@ -4,7 +4,6 @@ import ListaReseñas from './components/ListaReseñas/ListaReseñas';
 import EstadisticasPersonales from './components/EstadisticasPersonales/EstadisticasPersonales';
 import { obtenerJuegos } from './services/juegoService';
 import { obtenerReseñas } from './services/reseñaService';
-import { juegosMock, reseniasMock } from './utils/mockData';
 import './App.css';
 import './styles/global.css';
 
@@ -12,51 +11,33 @@ function App() {
   const [vistaActual, setVistaActual] = useState('biblioteca');
   const [juegos, setJuegos] = useState([]);
   const [reseñas, setReseñas] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [modoConexion, setModoConexion] = useState('backend'); // 'backend' o 'mock'
 
   useEffect(() => {
     if (vistaActual === 'estadisticas') {
-      cargarDatos();
+      cargarDatosEstadisticas();
     }
-  }, [modoConexion, vistaActual]);
+  }, [vistaActual]);
 
-  const cargarDatos = async () => {
-    if (modoConexion === 'mock') {
-      setJuegos(juegosMock);
-      setReseñas(reseniasMock);
-      setLoading(false);
+  const cargarDatosEstadisticas = async () => {
+    try {
+      setLoading(true);
       setError(null);
-    } else {
-      try {
-        setLoading(true);
-        setError(null);
 
-        const [juegosData, reseñasData] = await Promise.all([
-          obtenerJuegos(),
-          obtenerReseñas()
-        ]);
+      const [juegosData, reseñasData] = await Promise.all([
+        obtenerJuegos(),
+        obtenerReseñas()
+      ]);
 
-        setJuegos(juegosData);
-        setReseñas(reseñasData);
-      } catch (err) {
-        setError(err.message);
-        console.error('Error al cargar datos:', err);
-
-        console.log('Usando datos mock como fallback...');
-        setJuegos(juegosMock);
-        setReseñas(reseniasMock);
-        setModoConexion('mock');
-      } finally {
-        setLoading(false);
-      }
+      setJuegos(juegosData);
+      setReseñas(reseñasData);
+    } catch (err) {
+      setError(err.message);
+      console.error('Error al cargar datos:', err);
+    } finally {
+      setLoading(false);
     }
-  };
-
-  const cambiarModoConexion = () => {
-    const nuevoModo = modoConexion === 'backend' ? 'mock' : 'backend';
-    setModoConexion(nuevoModo);
   };
 
   return (
@@ -89,17 +70,23 @@ function App() {
       </header>
 
       <main className="container">
-        {vistaActual === 'biblioteca' && (
-          <BibliotecaJuegos />
-        )}
-        {vistaActual === 'reseñas' && (
-          <ListaReseñas />
-        )}
+        {vistaActual === 'biblioteca' && <BibliotecaJuegos />}
+        
+        {vistaActual === 'reseñas' && <ListaReseñas />}
+        
         {vistaActual === 'estadisticas' && (
           loading ? (
             <div className="loading-screen">
               <h2>⏳ Cargando estadísticas...</h2>
               <p>Analizando tus datos...</p>
+            </div>
+          ) : error ? (
+            <div className="error-screen">
+              <h2>❌ Error al cargar estadísticas</h2>
+              <p>{error}</p>
+              <button className="btn-primary" onClick={cargarDatosEstadisticas}>
+                🔄 Reintentar
+              </button>
             </div>
           ) : (
             <EstadisticasPersonales juegos={juegos} reseñas={reseñas} />
