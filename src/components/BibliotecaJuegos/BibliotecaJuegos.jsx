@@ -1,18 +1,42 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import TarjetaJuego from '../TarjetaJuego/TarjetaJuego';
 import FormularioJuego from '../FormularioJuego/FormularioJuego';
-import { juegosMock } from '../../utils/mockData';
+import { obtenerJuegos, crearJuego, actualizarJuego, eliminarJuego } from '../../services/juegoService';
 import { GENEROS, PLATAFORMAS } from '../../utils/constants';
 import './BibliotecaJuegos.css';
 
-function BibliotecaJuegos({ juegos: juegosProp, onActualizarJuegos }) {
-  const [juegos, setJuegos] = useState(juegosProp || juegosMock);
+function BibliotecaJuegos() {
+  const [juegos, setJuegos] = useState([]);
   const [busqueda, setBusqueda] = useState('');
   const [filtroGenero, setFiltroGenero] = useState('');
   const [filtroPlataforma, setFiltroPlataforma] = useState('');
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [juegoAEditar, setJuegoAEditar] = useState(null);
   const [juegoSeleccionado, setJuegoSeleccionado] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [mensaje, setMensaje] = useState(null);
+
+  useEffect(() => {
+    cargarJuegos();
+  }, []);
+
+  const cargarJuegos = async () => {
+    try {
+      setLoading(true);
+      const datos = await obtenerJuegos();
+      setJuegos(datos);
+    } catch (error) {
+      mostrarMensaje('Error al cargar juegos: ' + error.message, 'error');
+      console.error('Error al cargar juegos:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const mostrarMensaje = (texto, tipo = 'success') => {
+    setMensaje({ texto, tipo });
+    setTimeout(() => setMensaje(null), 3000);
+  };
 
   const juegosFiltrados = juegos.filter(juego => {
     const cumpleBusqueda = juego.titulo.toLowerCase().includes(busqueda.toLowerCase()) ||
@@ -29,18 +53,51 @@ function BibliotecaJuegos({ juegos: juegosProp, onActualizarJuegos }) {
     setFiltroPlataforma('');
   };
 
-  const handleEliminar = (id) => {
-    if (window.confirm('¿Estás seguro de eliminar este juego?')) {
-      setJuegos(juegos.filter(juego => juego._id !== id));
+  const handleEliminar = async (id) => {
+    if (window.confirm('¿Estás seguro de eliminar este juego? También se eliminarán todas sus reseñas.')) {
+      try {
+        setLoading(true);
+        await eliminarJuego(id);
+        
+        setJuegos(juegos.filter(juego => juego._id !== id));
+        mostrarMensaje('Juego eliminado exitosamente', 'success');
+      } catch (error) {
+        mostrarMensaje('Error al eliminar juego: ' + error.message, 'error');
+        console.error('Error al eliminar juego:', error);
+      } finally {
+        setLoading(false);
+      }
     }
   };
 
-  const handleToggleCompletado = (id) => {
-    setJuegos(juegos.map(juego => 
-      juego._id === id 
-        ? { ...juego, completado: !juego.completado }
-        : juego
-    ));
+  const handleToggleCompletado = async (id) => {
+    try {
+      setLoading(true);
+      
+      const juego = juegos.find(j => j._id === id);
+      if (!juego) return;
+
+      const juegoActualizado = await actualizarJuego(id, {
+        ...juego,
+        completado: !juego.completado
+      });
+
+      setJuegos(juegos.map(j => 
+        j._id === id ? juegoActualizado : j
+      ));
+
+      mostrarMensaje(
+        juegoActualizado.completado 
+          ? '✅ Juego marcado como completado' 
+          : '⬜ Juego marcado como pendiente',
+        'success'
+      );
+    } catch (error) {
+      mostrarMensaje('Error al actualizar juego: ' + error.message, 'error');
+      console.error('Error al actualizar juego:', error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleVerDetalles = (juego) => {
@@ -61,24 +118,34 @@ function BibliotecaJuegos({ juegos: juegosProp, onActualizarJuegos }) {
     setMostrarFormulario(true);
   };
 
-  const handleGuardarJuego = (juegoData) => {
-    if (juegoAEditar) {
-      setJuegos(juegos.map(juego => 
-        juego._id === juegoAEditar._id 
-          ? { ...juegoData, _id: juegoAEditar._id }
-          : juego
-      ));
-    } else {
-      const nuevoJuego = {
-        ...juegoData,
-        _id: Date.now().toString(),
-        fechaCreacion: new Date()
-      };
-      setJuegos([nuevoJuego, ...juegos]);
+  const handleGuardarJuego = async (juegoData) => {
+    try {
+      setLoading(true);
+      
+      if (juegoAEditar) {
+        const juegoActualizado = await actualizarJuego(juegoAEditar._id, juegoData);
+        
+        setJuegos(juegos.map(j => 
+          j._id === juegoAEditar._id ? juegoActualizado : j
+        ));
+        
+        mostrarMensaje('Juego actualizado exitosamente', 'success');
+      } else {
+        const nuevoJuego = await crearJuego(juegoData);
+        
+        setJuegos([nuevoJuego, ...juegos]);
+        
+        mostrarMensaje('Juego agregado a tu biblioteca', 'success');
+      }
+      
+      setMostrarFormulario(false);
+      setJuegoAEditar(null);
+    } catch (error) {
+      mostrarMensaje('Error al guardar juego: ' + error.message, 'error');
+      console.error('Error al guardar juego:', error);
+    } finally {
+      setLoading(false);
     }
-    
-    setMostrarFormulario(false);
-    setJuegoAEditar(null);
   };
 
   const handleCancelarFormulario = () => {
@@ -88,6 +155,21 @@ function BibliotecaJuegos({ juegos: juegosProp, onActualizarJuegos }) {
 
   return (
     <div className="biblioteca-container">
+      {/* Mensaje de notificación */}
+      {mensaje && (
+        <div className={`notificacion ${mensaje.tipo}`}>
+          {mensaje.texto}
+        </div>
+      )}
+
+      {/* Overlay de loading */}
+      {loading && (
+        <div className="loading-overlay">
+          <div className="spinner">⏳ Procesando...</div>
+        </div>
+      )}
+
+      {/* Barra de herramientas */}
       <div className="biblioteca-header">
         <div className="header-info">
           <h2>📚 Mi Biblioteca</h2>
@@ -100,6 +182,7 @@ function BibliotecaJuegos({ juegos: juegosProp, onActualizarJuegos }) {
         </button>
       </div>
 
+      {/* Filtros */}
       <div className="filtros-container">
         <div className="filtro-busqueda">
           <input
@@ -142,6 +225,7 @@ function BibliotecaJuegos({ juegos: juegosProp, onActualizarJuegos }) {
         </div>
       </div>
 
+      {/* Grid de juegos */}
       {juegosFiltrados.length > 0 ? (
         <div className="juegos-grid">
           {juegosFiltrados.map(juego => (
@@ -162,6 +246,7 @@ function BibliotecaJuegos({ juegos: juegosProp, onActualizarJuegos }) {
         </div>
       )}
 
+      {/* Modal para agregar/editar juego */}
       {mostrarFormulario && (
         <div className="modal-overlay" onClick={handleCancelarFormulario}>
           <div className="modal-content modal-formulario" onClick={(e) => e.stopPropagation()}>
@@ -174,6 +259,7 @@ function BibliotecaJuegos({ juegos: juegosProp, onActualizarJuegos }) {
         </div>
       )}
 
+      {/* Modal para ver detalles del juego */}
       {juegoSeleccionado && (
         <div className="modal-overlay" onClick={cerrarDetalles}>
           <div className="modal-content modal-detalles" onClick={(e) => e.stopPropagation()}>
@@ -194,7 +280,7 @@ function BibliotecaJuegos({ juegos: juegosProp, onActualizarJuegos }) {
                 )}
                 
                 <div className="detalles-item">
-                  <strong>Desarrollador:</strong> {juegoSeleccionado.desarrollador}
+                  <strong>Desarrollador:</strong> {juegoSeleccionado.desarrollador || 'No especificado'}
                 </div>
                 
                 <div className="detalles-item">
@@ -206,12 +292,12 @@ function BibliotecaJuegos({ juegos: juegosProp, onActualizarJuegos }) {
                 </div>
                 
                 <div className="detalles-item">
-                  <strong>Año:</strong> {juegoSeleccionado.añoLanzamiento}
+                  <strong>Año:</strong> {juegoSeleccionado.añoLanzamiento || 'No especificado'}
                 </div>
                 
                 <div className="detalles-descripcion">
                   <strong>Descripción:</strong>
-                  <p>{juegoSeleccionado.descripcion}</p>
+                  <p>{juegoSeleccionado.descripcion || 'Sin descripción'}</p>
                 </div>
               </div>
             </div>

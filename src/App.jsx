@@ -16,25 +16,21 @@ function App() {
   const [error, setError] = useState(null);
   const [modoConexion, setModoConexion] = useState('backend'); // 'backend' o 'mock'
 
-  // Cargar datos al montar el componente
   useEffect(() => {
     cargarDatos();
   }, [modoConexion]);
 
   const cargarDatos = async () => {
     if (modoConexion === 'mock') {
-      // Usar datos de prueba
       setJuegos(juegosMock);
       setResenas(reseniasMock);
       setLoading(false);
       setError(null);
     } else {
-      // Cargar desde el backend
       try {
         setLoading(true);
         setError(null);
 
-        // Cargar juegos y reseñas en paralelo
         const [juegosData, resenasData] = await Promise.all([
           obtenerJuegos(),
           obtenerReseñas()
@@ -46,7 +42,6 @@ function App() {
         setError(err.message);
         console.error('Error al cargar datos:', err);
 
-        // Fallback a datos mock si falla el backend
         console.log('Usando datos mock como fallback...');
         setJuegos(juegosMock);
         setResenas(reseniasMock);
